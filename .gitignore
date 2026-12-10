@@ -1,0 +1,72 @@
+# Dependencies & package caches
+node_modules/
+.npm/
+.pnpm-store/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Build outputs & Vite / TypeScript caches
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+.vite/
+.cache/
+.turbo/
+
+# Environment variables & private keys/certificates (never commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+
+# Logs & debug output
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+vite.config.*.timestamp-*
+
+# Test coverage & temporary files
+coverage/
+.nyc_output/
+temp/
+tmp/
+*.tmp
+*.bak
+
+# Editor, IDE & local AI agent directories
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.cursor/
+.gemini/
+.claude/
+.github/modernize/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swo
+
+# Operating system files (Windows / macOS)
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
