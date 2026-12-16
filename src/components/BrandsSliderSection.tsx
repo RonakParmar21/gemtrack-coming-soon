@@ -150,11 +150,11 @@ function DraggableBrandTrack({
         {/* Subtle edge fade masks */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-slate-50 to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#f8f8f6] to-transparent z-10"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-slate-50 to-transparent z-10"
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#f8f8f6] to-transparent z-10"
         />
 
         <div
@@ -192,7 +192,7 @@ export function BrandsSliderSection() {
   return (
     <section
       id="brands"
-      className="py-16 sm:py-24 bg-slate-50 border-b border-slate-200 overflow-x-clip"
+      className="py-16 sm:py-24 bg-[#f8f8f6] border-b border-slate-200/80 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">

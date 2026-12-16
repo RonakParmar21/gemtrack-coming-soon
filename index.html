@@ -3,22 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GEMTRACK E-Procurement Private Limited — GeM &amp; Medical Infrastructure</title>
+    <title>GEMTRACK — Custom Software, Web, Mobile &amp; GeM Solutions</title>
     <meta
       name="description"
-      content="Gemtrack E-Procurement Private Limited — ISO 9001:2015, ISO 13485:2016, CE &amp; WHO:GMP compliant medical device importer, hospital furniture manufacturer, and 360-degree GeM procurement partner headquartered in Junagadh."
+      content="Gemtrack E-Procurement Private Limited builds custom web applications, CashVoucher, Billing Software, Gemtrack E-Commerce, Employee Management Systems, mobile apps, UI/UX, and delivers ISO-certified medical &amp; GeM solutions."
+    />
+    <meta
+      name="keywords"
+      content="Gemtrack, custom software development, web application development, mobile app development, CashVoucher, Billing Software, Employee Management System, Gemtrack E-Commerce, Java Spring Boot, React, PostgreSQL, FastAPI, Django, Next.js, GeM procurement, Junagadh"
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#084c61" />
+    <meta name="theme-color" content="#f8f8f6" />
     <link rel="canonical" href="https://gemtrackeprocurement.com/" />
 
     <!-- Open Graph / Social Share Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GEMTRACK E-Procurement Private Limited" />
-    <meta property="og:title" content="GEMTRACK E-Procurement Private Limited — GeM &amp; Healthcare Procurement" />
+    <meta
+      property="og:title"
+      content="GEMTRACK — Custom Software Engineering &amp; GeM Solutions"
+    />
     <meta
       property="og:description"
-      content="Precision medical devices, hospital furniture manufacturing, and 20 business verticals across central ministries, defense, and corporate hospitals."
+      content="Product-based platforms (Billing, EMS, CashVoucher, E-Commerce), custom IT services across 20+ stacks, and ISO-certified institutional GeM procurement."
     />
     <meta property="og:url" content="https://gemtrackeprocurement.com/" />
     <meta property="og:image" content="https://gemtrackeprocurement.com/og-preview.png" />
@@ -26,58 +33,79 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Gemtrack E-Procurement Private Limited — A Complete Solution of GeM"
+      content="Gemtrack E-Procurement Private Limited — IT Engineering &amp; Complete Solution of GeM"
     />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GEMTRACK E-Procurement Private Limited" />
+    <meta
+      name="twitter:title"
+      content="GEMTRACK — Software Development, Web, Mobile &amp; GeM Procurement"
+    />
     <meta
       name="twitter:description"
-      content="ISO 9001:2015, ISO 13485:2016, CE &amp; WHO:GMP compliant healthcare equipment and GeM procurement partner since 2019."
+      content="In-house software products, full-stack web/mobile/cloud engineering, UI/UX &amp; SEO, alongside ISO 13485:2016 healthcare and GeM procurement since 2019."
     />
     <meta name="twitter:image" content="https://gemtrackeprocurement.com/og-preview.png" />
 
-    <!-- Favicon & Touch Icon -->
+    <!-- Favicon, Touch Icon & Web Manifest -->
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
-    <!-- Fonts & LCP Hero Preload -->
+    <!-- Fonts (Plus Jakarta Sans with Italic + IBM Plex Mono) & Logo Preload -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap"
       rel="stylesheet"
     />
     <link rel="preload" as="image" href="/full-logo.png" />
 
-    <!-- Structured Organization Metadata -->
+    <!-- Structured Metadata (Organization + Services Catalog) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Gemtrack E-Procurement Private Limited",
-        "alternateName": "GEMTRACK",
-        "url": "https://gemtrackeprocurement.com/",
-        "logo": "https://gemtrackeprocurement.com/full-logo.png",
-        "foundingDate": "2019",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Office No. 315-B, 3rd Floor, Indralok Arcade, Near Talav Gate Fatak, Jayshree Road",
-          "addressLocality": "Junagadh",
-          "addressRegion": "Gujarat",
-          "postalCode": "362001",
-          "addressCountry": "IN"
-        },
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "email": "info@gemtrack.co.in",
-          "contactType": "sales"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Gemtrack E-Procurement Private Limited",
+            "alternateName": "GEMTRACK",
+            "url": "https://gemtrackeprocurement.com/",
+            "logo": "https://gemtrackeprocurement.com/full-logo.png",
+            "foundingDate": "2019",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Office No. 315-B, 3rd Floor, Indralok Arcade, Near Talav Gate Fatak, Jayshree Road",
+              "addressLocality": "Junagadh",
+              "addressRegion": "Gujarat",
+              "postalCode": "362001",
+              "addressCountry": "IN"
+            },
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-63588-21221",
+                "email": "info@gemtrack.co.in",
+                "contactType": "sales"
+              },
+              {
+                "@type": "ContactPoint",
+                "email": "support@gemtrack.co.in",
+                "contactType": "technical support"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "name": "GEMTRACK E-Procurement Private Limited",
+            "url": "https://gemtrackeprocurement.com/"
+          }
+        ]
       }
     </script>
   </head>
-  <body class="bg-white text-slate-900 antialiased">
+  <body class="bg-[#f8f8f6] text-[#0d141a] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

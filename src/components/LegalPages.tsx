@@ -44,24 +44,11 @@ export function PrivacyPolicyPage({ onNavigate }: PageProps) {
           <div className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900">2. Inquiry Information You Share</h2>
             <p>
-              When you use the tender or product inquiry composer, the details you enter (name,
-              organization, email address, phone number, and requirements) are formatted locally in
-              your browser to open an email draft in your own mail application addressed to{' '}
-              <a
-                href={`mailto:${COMPANY_INFO.emails[0].address}`}
-                className="text-[#084c61] font-semibold underline"
-              >
-                {COMPANY_INFO.emails[0].address}
-              </a>{' '}
-              or{' '}
-              <a
-                href={`mailto:${COMPANY_INFO.emails[1].address}`}
-                className="text-[#084c61] font-semibold underline"
-              >
-                {COMPANY_INFO.emails[1].address}
-              </a>
-              . Any correspondence received by email is used solely for responding to quotations,
-              GeM tender bids, and institutional support requests.
+              When you submit the inquiry form, the details you enter (name, organization, email
+              address, contact number, division, and requirements) are transmitted securely via our
+              configured SMTP mail handler or formatted locally for email delivery. Correspondence
+              received is used solely for preparing project roadmaps, product demos, GeM tender bids,
+              and institutional support responses.
             </p>
           </div>
 
@@ -79,11 +66,17 @@ export function PrivacyPolicyPage({ onNavigate }: PageProps) {
             <h2 className="text-lg font-bold text-slate-900">4. External Links &amp; Security</h2>
             <p>
               This website enforces HTTPS in production and does not embed sensitive credentials or
-              API secrets in frontend code. For privacy inquiries, contact our Head &amp; Corporate
-              Office in Junagadh at{' '}
+              SMTP passwords in frontend code. For privacy inquiries, reach our corporate desk at{' '}
+              <a
+                href={`mailto:${COMPANY_INFO.emails[1].address}`}
+                className="font-semibold text-[#084c61] underline"
+              >
+                {COMPANY_INFO.emails[1].address}
+              </a>{' '}
+              or{' '}
               <a
                 href={`mailto:${COMPANY_INFO.emails[0].address}`}
-                className="text-[#084c61] font-semibold underline"
+                className="font-semibold text-[#084c61] underline"
               >
                 {COMPANY_INFO.emails[0].address}
               </a>

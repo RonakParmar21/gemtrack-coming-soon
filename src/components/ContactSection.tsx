@@ -1,11 +1,19 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   BUSINESS_SEGMENTS,
   COMPANY_INFO,
   HEALTHCARE_SPECIALTIES,
+  IT_SERVICES,
+  SOFTWARE_PRODUCTS,
 } from '../data/gemtrackData';
 import { handleSpotlightMove, useReveal } from '../hooks/useMotion';
 import { trackEvent } from '../utils/analytics';
+import {
+  sendEmailOtp,
+  sendInquiryEmail,
+  verifyEmailOtp,
+  type MailDeliveryStatus,
+} from '../utils/mailer';
 import { AmbientCanvas } from './AmbientCanvas';
 import {
   BuildingIcon,
@@ -51,6 +59,13 @@ function getDeskIcon(id: string) {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+const KNOWN_DIVISIONS = new Set<string>([
+  ...IT_SERVICES.map((s) => s.title),
+  ...SOFTWARE_PRODUCTS.map((p) => p.name),
+  ...BUSINESS_SEGMENTS.map((b) => b.name),
+  ...HEALTHCARE_SPECIALTIES.map((h) => h.name),
+]);
+
 export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionProps) {
   const { ref, visible } = useReveal<HTMLElement>();
   const formLoadedAtRef = useRef<number>(0);
@@ -67,10 +82,112 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
 
   const targetEmail = COMPANY_INFO.emails[1].address;
 
-  const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
-  const [preparedBody, setPreparedBody] = useState('');
-  const [copiedSummary, setCopiedSummary] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [deliveryStatus, setDeliveryStatus] = useState<MailDeliveryStatus | null>(null);
   const [copiedContact, setCopiedContact] = useState<string | null>(null);
+
+  // Email OTP Verification state (gates Send Inquiry until verified)
+  const [otpChallengeId, setOtpChallengeId] = useState('');
+  const [otpSentEmail, setOtpSentEmail] = useState('');
+  const [otpInput, setOtpInput] = useState('');
+  const [otpVerifiedToken, setOtpVerifiedToken] = useState('');
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [otpFeedback, setOtpFeedback] = useState<{ type: 'error' | 'info'; text: string } | null>(
+    null
+  );
+
+  const isEmailVerified =
+    Boolean(otpVerifiedToken) &&
+    Boolean(otpChallengeId) &&
+    email.trim().toLowerCase() === otpSentEmail.toLowerCase();
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  const clearOtpState = () => {
+    setOtpChallengeId('');
+    setOtpSentEmail('');
+    setOtpInput('');
+    setOtpVerifiedToken('');
+    setResendCooldown(0);
+    setOtpFeedback(null);
+  };
+
+  const handleEmailChange = (nextEmail: string) => {
+    setEmail(nextEmail);
+    if (
+      otpChallengeId ||
+      otpVerifiedToken ||
+      otpFeedback ||
+      nextEmail.trim().toLowerCase() !== otpSentEmail.toLowerCase()
+    ) {
+      setOtpChallengeId('');
+      setOtpSentEmail('');
+      setOtpInput('');
+      setOtpVerifiedToken('');
+      setOtpFeedback(null);
+    }
+  };
+
+  const handleSendOtp = async () => {
+    if (sendingOtp || resendCooldown > 0) return;
+    const cleanEmail = email.trim();
+    if (!EMAIL_PATTERN.test(cleanEmail)) {
+      setErrors((prev) => ({ ...prev, email: 'Please enter a valid email address first.' }));
+      return;
+    }
+    setErrors((prev) => ({ ...prev, email: undefined }));
+    setOtpFeedback(null);
+    setSendingOtp(true);
+
+    const res = await sendEmailOtp(cleanEmail, name.trim());
+    setSendingOtp(false);
+
+    if (res.ok && res.challengeId) {
+      setOtpChallengeId(res.challengeId);
+      setOtpSentEmail(cleanEmail);
+      setOtpVerifiedToken('');
+      setOtpInput('');
+      setResendCooldown(res.cooldownSeconds ?? 45);
+      setOtpFeedback({
+        type: 'info',
+        text: `6-digit OTP sent to ${cleanEmail}. Check inbox or spam folder.`,
+      });
+    } else {
+      if (res.retryAfterSeconds) {
+        setResendCooldown(res.retryAfterSeconds);
+      }
+      setOtpFeedback({ type: 'error', text: res.message });
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (verifyingOtp || !otpChallengeId) return;
+    const cleanCode = otpInput.replace(/\D/g, '');
+    if (cleanCode.length !== 6) {
+      setOtpFeedback({ type: 'error', text: 'Please enter the 6-digit verification code.' });
+      return;
+    }
+    setVerifyingOtp(true);
+    setOtpFeedback(null);
+
+    const res = await verifyEmailOtp(otpSentEmail || email.trim(), otpChallengeId, cleanCode);
+    setVerifyingOtp(false);
+
+    if (res.ok && res.verificationToken) {
+      setOtpVerifiedToken(res.verificationToken);
+      setOtpFeedback(null);
+    } else {
+      setOtpFeedback({ type: 'error', text: res.message });
+    }
+  };
 
   const recordInteractionStart = () => {
     if (formLoadedAtRef.current === 0) {
@@ -108,14 +225,14 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
       next.name = 'Please enter your full name (at least 2 characters).';
     }
     if (organization.trim().length < 2) {
-      next.organization = 'Please enter your hospital, ministry, or company name.';
+      next.organization = 'Please enter your hospital, company, or organization name.';
     }
     if (!EMAIL_PATTERN.test(email.trim())) {
-      next.email = 'Please enter a valid official email address.';
+      next.email = 'Please enter a valid email address.';
     }
     const digits = phone.replace(/\D/g, '');
     if (digits.length < 10 || digits.length > 15) {
-      next.phone = 'Please enter a valid 10-to-15 digit phone number.';
+      next.phone = 'Please enter a valid 10-to-15 digit contact number.';
     }
     if (message.trim().length < 15) {
       next.message = 'Please enter at least 15 characters describing your requirement or message.';
@@ -124,47 +241,47 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
     return next;
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting || !isEmailVerified) return;
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
     setErrors({});
+    setSubmitting(true);
 
-    const subject = `[Gemtrack Inquiry] ${selectedTopic} — ${organization.trim()}`;
-    const bodyLines = [
-      `Name: ${name.trim()}`,
-      `Hospital / Organization: ${organization.trim()}`,
-      `Email: ${email.trim()}`,
-      `Contact: ${phone.trim()}`,
-      `Division: ${selectedTopic}`,
-      '',
-      'Requirement / Message:',
-      message.trim(),
-    ];
-    const bodyText = bodyLines.join('\n');
-    const mailtoUrl = `mailto:${targetEmail}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(bodyText)}`;
+    const payload = {
+      name: name.trim(),
+      organization: organization.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      division: selectedTopic,
+      message: message.trim(),
+      otpChallengeId,
+      otpToken: otpVerifiedToken,
+    };
 
-    setPreparedBody(`To: ${targetEmail}\nSubject: ${subject}\n\n${bodyText}`);
-    setPreparedMailto(mailtoUrl);
-    setCopiedSummary(false);
+    const result = await sendInquiryEmail(payload, targetEmail);
+    setDeliveryStatus(result);
+    setSubmitting(false);
 
-    trackEvent('inquiry_prepared', { topic: selectedTopic });
-    window.location.href = mailtoUrl;
+    trackEvent('inquiry_submitted', { topic: selectedTopic, status: result.mode });
+
+    if (result.mode === 'sent') {
+      setName('');
+      setOrganization('');
+      setEmail('');
+      setPhone('');
+      setMessage('');
+      clearOtpState();
+    }
   };
 
-  const handleCopySummary = async () => {
-    if (!preparedBody || typeof navigator === 'undefined' || !navigator.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(preparedBody);
-      setCopiedSummary(true);
-    } catch {
-      setCopiedSummary(false);
-    }
+  const resetComposer = () => {
+    setDeliveryStatus(null);
   };
 
   return (
@@ -172,24 +289,24 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
       id="contact"
       ref={ref}
       data-visible={visible}
-      className="reveal-up relative py-16 sm:py-24 bg-[#041d27] text-white border-b border-[#084c61] overflow-hidden"
+      className="reveal-up relative py-16 sm:py-24 bg-[#0d141a] text-white border-b border-white/10 overflow-hidden"
     >
       <AmbientCanvas />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
-        {/* Header & Supply Cities */}
+        {/* Header & Presence Badges */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/15">
           <div className="space-y-2.5 max-w-xl">
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-cyan-200 font-semibold">
               <GlobeIcon className="w-4 h-4" />
-              <span>Official Contact &amp; Tender Desk</span>
+              <span>Project Desk &amp; Procurement Inquiries</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Connect With Gemtrack
             </h2>
             <p className="text-sm sm:text-base text-slate-200">
-              Our Head Office &amp; Corporate Office are located exclusively in{' '}
-              <strong className="text-white">Junagadh (Gujarat)</strong>, with our presence across major cities.
+              Reach our IT engineering &amp; GeM procurement desks for custom software, product
+              demos, web/mobile builds, and healthcare tender quotations.
             </p>
           </div>
 
@@ -212,7 +329,7 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
         </div>
 
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left: Junagadh Head & Corporate Office + 5 Icon Desks + 2 Emails */}
+          {/* Left: Junagadh Head & Corporate Office + 5 Telephone Desks + 2 Emails */}
           <div className="lg:col-span-5 space-y-5">
             <div
               onPointerMove={handleSpotlightMove}
@@ -234,20 +351,20 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                 <span>{COMPANY_INFO.headOffice.address}</span>
               </p>
               <div className="pt-2.5 border-t border-white/15 text-xs text-cyan-100">
-                <strong className="text-white">Also Available In:</strong>{' '}
+                <strong className="text-white">Also Available In (Our Presence):</strong>{' '}
                 {COMPANY_INFO.availableCities.join(' • ')}
               </div>
             </div>
 
-            {/* 5 Telephone Desks */}
+            {/* Telephone Desks */}
             <div className="space-y-2.5">
               <div className="text-xs font-mono uppercase tracking-wider text-cyan-200">
-                Direct Telephone Desks
+                Direct Contact Numbers
               </div>
               <div className="grid gap-2.5">
                 {COMPANY_INFO.phones.map((item) => (
                   <div
-                    key={item.number}
+                    key={item.id}
                     onPointerMove={handleSpotlightMove}
                     className="spotlight-card rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] hover:border-cyan-300/45 px-4 py-3 flex items-center justify-between gap-3 transition-colors"
                   >
@@ -287,110 +404,111 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
               </div>
             </div>
 
-            {/* 2 Official Email Desks */}
+            {/* Official Email Desks */}
             <div className="space-y-2.5">
               <div className="text-xs font-mono uppercase tracking-wider text-cyan-200">
-                Official Email Desks
+                Official Emails
               </div>
               <div className="grid gap-2.5">
-                {COMPANY_INFO.emails.map((mail) => (
-                  <div
-                    key={mail.address}
-                    onPointerMove={handleSpotlightMove}
-                    className="spotlight-card rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] hover:border-cyan-300/45 px-4 py-3 flex items-center justify-between gap-3 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-9 h-9 rounded-lg bg-[#c81e3a]/25 text-rose-200 flex items-center justify-center shrink-0">
-                        <MailIcon className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-medium text-slate-300">{mail.label}</div>
-                        <a
-                          href={`mailto:${mail.address}`}
-                          className="text-xs sm:text-sm font-bold text-cyan-200 hover:text-white hover:underline truncate block"
-                        >
-                          {mail.address}
-                        </a>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => copyText(mail.address, mail.address)}
-                      aria-label={`Copy ${mail.address}`}
-                      title="Copy email"
-                      className="p-1.5 rounded-md border border-white/20 bg-white/10 text-slate-200 hover:text-white hover:border-cyan-300 transition-colors shrink-0"
+                {COMPANY_INFO.emails.map((mail) => {
+                  const isMailAddr = mail.address.includes('@');
+                  return (
+                    <div
+                      key={mail.label}
+                      onPointerMove={handleSpotlightMove}
+                      className="spotlight-card rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] hover:border-cyan-300/45 px-4 py-3 flex items-center justify-between gap-3 transition-colors"
                     >
-                      {copiedContact === mail.address ? (
-                        <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <CopyIcon className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                ))}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 h-9 rounded-lg bg-[#c81e3a]/25 text-rose-200 flex items-center justify-center shrink-0">
+                          <MailIcon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-medium text-slate-300">{mail.label}</div>
+                          {isMailAddr ? (
+                            <a
+                              href={`mailto:${mail.address}`}
+                              className="text-xs sm:text-sm font-bold text-cyan-200 hover:text-white hover:underline truncate block"
+                            >
+                              {mail.address}
+                            </a>
+                          ) : (
+                            <span className="text-xs sm:text-sm font-bold text-cyan-200 truncate block">
+                              {mail.address}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => copyText(mail.address, mail.label)}
+                        aria-label={`Copy ${mail.label}`}
+                        title="Copy email"
+                        className="p-1.5 rounded-md border border-white/20 bg-white/10 text-slate-200 hover:text-white hover:border-cyan-300 transition-colors shrink-0"
+                      >
+                        {copiedContact === mail.label ? (
+                          <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <CopyIcon className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          {/* Right: Validated + Spam-Protected Static Inquiry Composer */}
+          {/* Right: 6-Field Validated + Spam-Protected SMTP Inquiry Form */}
           <div className="lg:col-span-7 rounded-2xl bg-white text-slate-900 p-6 sm:p-8 shadow-2xl">
             <div className="pb-5 border-b border-slate-200 mb-6">
               <h3 className="text-xl font-extrabold text-slate-900">
-                Draft Tender or Equipment Inquiry
+                Send Project or Procurement Inquiry
               </h3>
-              <p className="text-sm text-slate-600 mt-1">
-                Submitting opens your default email app pre-filled for our Junagadh Head &amp;
-                Corporate Office—protected against automated spam.
-              </p>
             </div>
 
-            {preparedMailto ? (
-              <div className="animate-panel-in rounded-xl border border-[#084c61]/25 bg-slate-50 p-6 space-y-4">
+            {deliveryStatus ? (
+              <div
+                className={`animate-panel-in rounded-xl border p-6 sm:p-7 space-y-4 ${deliveryStatus.mode === 'error'
+                  ? 'border-rose-200 bg-rose-50/70'
+                  : 'border-emerald-300 bg-emerald-50/70'
+                  }`}
+              >
                 <div className="flex items-start gap-3">
-                  <CheckCircleIcon className="w-6 h-6 text-[#084c61] shrink-0 mt-0.5" />
+                  <CheckCircleIcon
+                    className={`w-6 h-6 shrink-0 mt-0.5 ${deliveryStatus.mode === 'error' ? 'text-[#c81e3a]' : 'text-emerald-700'
+                      }`}
+                  />
                   <div className="space-y-1">
                     <h4 className="text-base font-bold text-slate-900">
-                      Email Draft Prepared for {targetEmail}
+                      {deliveryStatus.mode === 'error'
+                        ? 'Unable to Send Inquiry'
+                        : 'Message Sent Successfully'}
                     </h4>
-                    <p className="text-sm text-slate-600">
-                      Your mail app should open with your inquiry for{' '}
-                      <strong>{selectedTopic}</strong>. Use the buttons below to reopen or copy the
-                      inquiry text manually.
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {deliveryStatus.detail}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <a
-                    href={preparedMailto}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#084c61] hover:bg-[#053545] text-white text-xs font-semibold px-5 py-2.5 transition-colors"
-                  >
-                    <MailIcon className="w-4 h-4" />
-                    <span>Open Email App</span>
-                  </a>
-
+                <div className="pt-1">
                   <button
                     type="button"
-                    onClick={handleCopySummary}
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white hover:border-[#084c61] text-slate-800 text-xs font-semibold px-5 py-2.5 transition-colors"
+                    onClick={resetComposer}
+                    className="inline-flex items-center justify-center rounded-full bg-[#084c61] hover:bg-[#c81e3a] text-white text-xs font-semibold px-6 py-2.5 transition-colors"
                   >
-                    <CopyIcon className="w-4 h-4" />
-                    <span>{copiedSummary ? 'Copied to Clipboard' : 'Copy Inquiry Text'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPreparedMailto(null)}
-                    className="text-xs font-semibold text-slate-700 hover:text-slate-950 px-2 py-2.5"
-                  >
-                    Edit Inquiry
+                    {deliveryStatus.mode === 'error' ? 'Try Again' : 'Send Another Message'}
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate onFocus={recordInteractionStart} className="space-y-4">
-                {/* Honeypot Spam Trap */}
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                onFocus={recordInteractionStart}
+                className="space-y-4"
+              >
+                {/* Silent Honeypot Spam Trap */}
                 <div className="sr-only" aria-hidden="true">
                   <label htmlFor="company-website-hp">Company Website</label>
                   <input
@@ -404,7 +522,10 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                 </div>
 
                 {errors.spam && (
-                  <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-[#c81e3a]">
+                  <div
+                    role="alert"
+                    className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-[#c81e3a]"
+                  >
                     {errors.spam}
                   </div>
                 )}
@@ -451,7 +572,7 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                       onChange={(e) => setOrganization(e.target.value)}
                       aria-invalid={Boolean(errors.organization)}
                       aria-describedby={errors.organization ? 'err-org' : undefined}
-                      placeholder="Hospital or Organization Name"
+                      placeholder="Hospital, Company, or Organization"
                       className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg focus:outline-none focus:ring-1 ${errors.organization
                         ? 'border-[#c81e3a] focus:border-[#c81e3a] focus:ring-[#c81e3a]'
                         : 'border-slate-300 focus:border-[#084c61] focus:ring-[#084c61]'
@@ -467,25 +588,53 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label
-                      htmlFor="inquiry-email"
-                      className="block text-xs font-semibold text-slate-800 mb-1.5"
-                    >
-                      Email *
-                    </label>
-                    <input
-                      id="inquiry-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      aria-invalid={Boolean(errors.email)}
-                      aria-describedby={errors.email ? 'err-email' : undefined}
-                      placeholder="name@organization.in"
-                      className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg focus:outline-none focus:ring-1 ${errors.email
-                        ? 'border-[#c81e3a] focus:border-[#c81e3a] focus:ring-[#c81e3a]'
-                        : 'border-slate-300 focus:border-[#084c61] focus:ring-[#084c61]'
-                        }`}
-                    />
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label
+                        htmlFor="inquiry-email"
+                        className="block text-xs font-semibold text-slate-800"
+                      >
+                        Email *
+                      </label>
+                      {isEmailVerified && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                          <CheckCircleIcon className="w-3.5 h-3.5" />
+                          <span>Verified</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-stretch gap-2">
+                      <input
+                        id="inquiry-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => handleEmailChange(e.target.value)}
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? 'err-email' : undefined}
+                        placeholder="name@company.com"
+                        className={`flex-1 min-w-0 px-3.5 py-2.5 text-sm bg-white border rounded-lg focus:outline-none focus:ring-1 ${errors.email
+                          ? 'border-[#c81e3a] focus:border-[#c81e3a] focus:ring-[#c81e3a]'
+                          : isEmailVerified
+                            ? 'border-emerald-500 focus:border-emerald-600 focus:ring-emerald-600'
+                            : 'border-slate-300 focus:border-[#084c61] focus:ring-[#084c61]'
+                          }`}
+                      />
+                      {!isEmailVerified && (
+                        <button
+                          type="button"
+                          onClick={handleSendOtp}
+                          disabled={sendingOtp || resendCooldown > 0}
+                          className="shrink-0 px-3.5 py-2.5 rounded-lg bg-[#0d141a] hover:bg-[#084c61] disabled:bg-slate-200 disabled:text-slate-500 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          {sendingOtp
+                            ? 'Sending...'
+                            : resendCooldown > 0
+                              ? `${resendCooldown}s`
+                              : otpChallengeId
+                                ? 'Resend OTP'
+                                : 'Send OTP'}
+                        </button>
+                      )}
+                    </div>
                     {errors.email && (
                       <p id="err-email" className="mt-1 text-xs font-medium text-[#c81e3a]">
                         {errors.email}
@@ -507,7 +656,7 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                       onChange={(e) => setPhone(e.target.value)}
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? 'err-phone' : undefined}
-                      placeholder="+91 98XXX XXXXX"
+                      placeholder="+91 XXXXX XXXXX"
                       className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg focus:outline-none focus:ring-1 ${errors.phone
                         ? 'border-[#c81e3a] focus:border-[#c81e3a] focus:ring-[#c81e3a]'
                         : 'border-slate-300 focus:border-[#084c61] focus:ring-[#084c61]'
@@ -520,6 +669,60 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                     )}
                   </div>
                 </div>
+
+                {/* Inline OTP Verification Strip */}
+                {(otpChallengeId || otpFeedback) && !isEmailVerified && (
+                  <div className="rounded-xl border border-slate-200 bg-[#f8f8f6] p-3.5 sm:p-4 space-y-2.5">
+                    {otpChallengeId && (
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                        <div className="flex-1 min-w-0">
+                          <label
+                            htmlFor="inquiry-otp"
+                            className="block text-xs font-semibold text-slate-800 mb-1"
+                          >
+                            Enter 6-Digit Email OTP *
+                          </label>
+                          <input
+                            id="inquiry-otp"
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
+                            value={otpInput}
+                            onChange={(e) =>
+                              setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                void handleVerifyOtp();
+                              }
+                            }}
+                            placeholder="Enter 6-digit code"
+                            className="w-full px-3.5 py-2 text-sm font-mono tracking-[0.22em] bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#084c61] focus:ring-1 focus:ring-[#084c61]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleVerifyOtp}
+                          disabled={verifyingOtp || otpInput.length !== 6}
+                          className="sm:self-end shrink-0 px-5 py-2.5 rounded-lg bg-[#084c61] hover:bg-[#0d141a] disabled:bg-slate-300 disabled:text-slate-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          {verifyingOtp ? 'Verifying...' : 'Verify OTP'}
+                        </button>
+                      </div>
+                    )}
+
+                    {otpFeedback && (
+                      <p
+                        className={`text-xs font-medium ${otpFeedback.type === 'error' ? 'text-[#c81e3a]' : 'text-[#084c61]'
+                          }`}
+                      >
+                        {otpFeedback.text}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <div>
                   <label
@@ -534,7 +737,24 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                     onChange={(e) => onTopicChange(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#084c61] focus:ring-1 focus:ring-[#084c61]"
                   >
-                    <optgroup label="20 Business Verticals">
+                    {!KNOWN_DIVISIONS.has(selectedTopic) && (
+                      <option value={selectedTopic}>{selectedTopic}</option>
+                    )}
+                    <optgroup label="IT Services &amp; Custom Engineering">
+                      {IT_SERVICES.map((srv) => (
+                        <option key={srv.id} value={srv.title}>
+                          {srv.index}. {srv.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Proprietary Software Products">
+                      {SOFTWARE_PRODUCTS.map((prod) => (
+                        <option key={prod.id} value={prod.name}>
+                          {prod.code} — {prod.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="20 GeM &amp; Business Verticals">
                       {BUSINESS_SEGMENTS.map((seg) => (
                         <option key={seg.id} value={seg.name}>
                           {String(seg.id).padStart(2, '0')}. {seg.name}
@@ -565,7 +785,7 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                     onChange={(e) => setMessage(e.target.value)}
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'err-message' : undefined}
-                    placeholder="Specify equipment quantities, hospital department, or tender requirement..."
+                    placeholder="Tell us about your website, app, custom CRM/software, product demo, or medical procurement requirements..."
                     className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg focus:outline-none focus:ring-1 ${errors.message
                       ? 'border-[#c81e3a] focus:border-[#c81e3a] focus:ring-[#c81e3a]'
                       : 'border-slate-300 focus:border-[#084c61] focus:ring-[#084c61]'
@@ -578,13 +798,27 @@ export function ContactSection({ selectedTopic, onTopicChange }: ContactSectionP
                   )}
                 </div>
 
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#084c61] hover:bg-[#c81e3a] text-white text-sm font-semibold px-7 py-3.5 transition-colors duration-200 shadow-sm"
-                >
-                  <MailIcon className="w-4 h-4" />
-                  <span>Send Inquiry</span>
-                </button>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+                  <button
+                    type="submit"
+                    disabled={!isEmailVerified || submitting}
+                    className={`inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold px-7 py-3.5 transition-colors duration-200 ${isEmailVerified
+                      ? 'bg-[#084c61] hover:bg-[#c81e3a] text-white shadow-sm cursor-pointer disabled:opacity-60'
+                      : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                      }`}
+                  >
+                    <MailIcon className="w-4 h-4" />
+                    <span>{submitting ? 'Sending via SMTP...' : 'Send Inquiry'}</span>
+                  </button>
+                  <p
+                    className={`text-xs font-medium ${isEmailVerified ? 'text-emerald-700' : 'text-slate-500'
+                      }`}
+                  >
+                    {isEmailVerified
+                      ? 'Email verified via OTP. You can now send your inquiry.'
+                      : 'Send and verify your email OTP above to enable Send Inquiry.'}
+                  </p>
+                </div>
               </form>
             )}
           </div>

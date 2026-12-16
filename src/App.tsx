@@ -6,11 +6,13 @@ import { BrandsSliderSection } from './components/BrandsSliderSection';
 import { ClientsAndGroupSection } from './components/ClientsAndGroupSection';
 import { ContactSection } from './components/ContactSection';
 import { CookieBanner } from './components/CookieBanner';
-import { CursorFollower } from './components/CursorFollower';
+// import { CursorFollower } from './components/CursorFollower';
+import { DigitalStudioSection } from './components/DigitalStudioSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSlider } from './components/HeroSlider';
 import { NotFoundPage, PrivacyPolicyPage, TermsPage } from './components/LegalPages';
+import { LoadingScreen } from './components/LoadingScreen';
 import { PortfolioSection } from './components/PortfolioSection';
 import { ShowcaseCatalogSection } from './components/ShowcaseCatalogSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
@@ -24,7 +26,7 @@ function normalizeRoute(pathname: string): string {
 }
 
 export function App() {
-  const [selectedInquiryTopic, setSelectedInquiryTopic] = useState('Medical Equipments');
+  const [selectedInquiryTopic, setSelectedInquiryTopic] = useState('Software Development');
   const [currentPath, setCurrentPath] = useState(() =>
     typeof window !== 'undefined' ? normalizeRoute(window.location.pathname) : '/'
   );
@@ -43,9 +45,9 @@ export function App() {
     initAnalytics();
     trackPageView(currentPath);
 
-    let title = 'GEMTRACK E-Procurement Private Limited — GeM & Medical Infrastructure';
+    let title = 'GEMTRACK — Custom IT Solutions, Software Products & GeM Infrastructure';
     let desc =
-      'Gemtrack E-Procurement Private Limited — ISO 9001:2015, ISO 13485:2016, CE & WHO:GMP compliant medical device importer, hospital furniture manufacturer, and GeM partner headquartered in Junagadh.';
+      'Gemtrack E-Procurement Private Limited — Product & service software engineering (Web, Mobile, CRM, ERP, AI/ML, SEO, UI/UX) alongside ISO-certified medical infrastructure and GeM procurement.';
 
     if (currentPath === '/privacy-policy') {
       title = 'Privacy Policy — GEMTRACK E-Procurement Private Limited';
@@ -93,7 +95,7 @@ export function App() {
       const el = document.querySelector(href);
       if (el instanceof HTMLElement) {
         e.preventDefault();
-        lenis.scrollTo(el, { offset: -74 });
+        lenis.scrollTo(el, { offset: -86 });
       }
     };
 
@@ -122,14 +124,26 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 selection:bg-[#084c61] selection:text-white">
-      <CursorFollower />
-      <Header currentPath={currentPath} onNavigate={navigate} />
+    <div className="min-h-screen bg-[#f8f8f6] text-[#0d141a] selection:bg-[#084c61] selection:text-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#0d141a] focus:text-white focus:text-xs focus:font-bold"
+      >
+        Skip to main content
+      </a>
+      <LoadingScreen />
+      {/* <CursorFollower /> */}
+      <Header
+        currentPath={currentPath}
+        onNavigate={navigate}
+        onSelectTopic={setSelectedInquiryTopic}
+      />
 
-      <main>
+      <main id="main-content">
         {currentPath === '/' ? (
           <>
             <HeroSlider />
+            <DigitalStudioSection onEnquireTopic={handleEnquireTopic} />
             <PortfolioSection />
             <ShowcaseCatalogSection onEnquireTopic={handleEnquireTopic} />
             <BrandsSliderSection />

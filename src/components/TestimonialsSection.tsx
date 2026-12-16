@@ -38,13 +38,13 @@ export function TestimonialsSection() {
       id="testimonials"
       ref={ref}
       data-visible={visible}
-      className="reveal-up py-16 sm:py-24 bg-slate-50 border-b border-slate-200"
+      className="reveal-up py-16 sm:py-24 bg-white border-b border-slate-200/80"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2">
-            <div className="text-xs font-mono uppercase tracking-wider text-[#084c61]">
-              08 / Client Feedback
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#084c61]">
+              Client Stories
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               What Our Customers Say
@@ -86,7 +86,7 @@ export function TestimonialsSection() {
           <div
             key={active.id}
             onPointerMove={handleSpotlightMove}
-            className="animate-panel-in spotlight-card rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 lg:p-12 shadow-xs"
+            className="animate-panel-in spotlight-card rounded-2xl border border-slate-200 bg-[#f8f8f6] p-6 sm:p-10 lg:p-12 shadow-xs"
           >
             <div className="grid lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8 space-y-6">

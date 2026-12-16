@@ -1,0 +1,21 @@
+{
+  "name": "GEMTRACK — Software Solutions & GeM Procurement",
+  "short_name": "GEMTRACK",
+  "description": "Custom software development, Billing, CashVoucher, Gemtrack E-Commerce, and ISO-certified medical infrastructure & GeM solutions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f8f6",
+  "theme_color": "#084c61",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

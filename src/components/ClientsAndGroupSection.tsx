@@ -236,7 +236,7 @@ export function ClientsAndGroupSection() {
       </section>
 
       {/* Group of Companies */}
-      <section id="group" className="py-16 sm:py-24 bg-slate-50 border-b border-slate-200">
+      <section id="group" className="py-16 sm:py-24 bg-[#f8f8f6] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
@@ -267,9 +267,6 @@ export function ClientsAndGroupSection() {
                     </span>
                     {company.name}
                   </h3>
-                  <div className="inline-block text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#084c61]/10 text-[#084c61]">
-                    {company.ministry}
-                  </div>
                 </div>
 
                 <p className="text-xs text-slate-600 leading-relaxed flex items-start gap-2 pt-2.5 border-t border-slate-100">

@@ -52,6 +52,8 @@ export interface BusinessSegment {
   name: string;
   category: SegmentCategory;
   summary: string;
+  image: string;
+  imageAlt: string;
 }
 
 export interface BrandPartner {
@@ -93,12 +95,55 @@ export interface TestimonialItem {
   segment: string;
 }
 
+export interface ServiceNavCategory {
+  id: string;
+  label: string;
+  tagline: string;
+  href: string;
+  items: {
+    name: string;
+    detail: string;
+    targetSection: string;
+    topicValue: string;
+  }[];
+}
+
+export interface ITServiceItem {
+  id: string;
+  index: string;
+  title: string;
+  category: string;
+  description: string;
+  deliverables: string[];
+}
+
+export interface SoftwareProduct {
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  tagline: string;
+  summary: string;
+  modules: string[];
+  metrics: { label: string; value: string }[];
+}
+
+export interface TechStackItem {
+  name: string;
+  category: 'Web' | 'Software' | 'Mobile' | 'Cloud' | 'Database';
+  short: string;
+  focus: string;
+  accent: string;
+}
+
 export const COMPANY_INFO = {
   name: 'Gemtrack E-Procurement Private Limited',
   shortName: 'GEMTRACK',
-  tagline: 'A Complete Solution of GeM (Government e-Marketplace)',
+  tagline: 'A Complete Solution of GeM (Government e-Marketplace) & Custom IT Engineering',
   motto: 'Health is Wealth',
   established: '2019',
+  footerSummary:
+    'Dual-engine enterprise uniting ISO-certified medical infrastructure and Government e-Marketplace (GeM) supply with a product-and-service software engineering division building web apps, custom CRM/ERP software, mobile applications, and AI/ML solutions.',
   certifications: [
     'ISO 9001:2015',
     'ISO 13485:2016',
@@ -112,32 +157,35 @@ export const COMPANY_INFO = {
     address:
       'Office No. 315-B, 3rd Floor, Indralok Arcade, Near Talav Gate Fatak, Jayshree Road, Junagadh 362001 (Gujarat), India.',
   },
-  // Gemtrack's physical Head Office and Corporate Office are in Junagadh only; these cities indicate regional presence.
   availableCities: ['Pune', 'Mumbai', 'Rajkot', 'Surat', 'Baroda', 'Ahmedabad'],
   phones: [
     { id: 'hq', label: 'Corporate & Head Office Desk', number: '+91 63588 21221', ext: 'Junagadh HQ' },
     { id: 'gem', label: 'GeM & Government Tender Cell', number: '+91 63588 20220', ext: 'Tender Desk' },
-    { id: 'sales', label: 'Healthcare & Biomedical Sales', number: '+91 63588 20520', ext: 'Medical Supply' },
+    { id: 'sales', label: 'IT Products & Software Studio', number: '+91 63588 20520', ext: 'Tech Solutions' },
     { id: 'service', label: 'Biomedical Service & Support', number: '+91 63588 20620', ext: 'AMC & Onsite' },
     { id: 'landline', label: 'Direct Inquiries & Coordination', number: '+91 63588 20720', ext: 'Direct Line' },
   ],
   emails: [
     { label: 'Technical Support & Client Helpdesk', address: 'support@gemtrack.co.in' },
-    { label: 'General Inquiries & Tenders', address: 'info@gemtrack.co.in' },
+    { label: 'General & Project Inquiries', address: 'info@gemtrack.co.in' },
+  ],
+  socialLinks: [
+    { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/gemtrack.eprocument' },
+    { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/gemtrackeprocurement?utm_source=ig_web_button_share_sheet&lqvp=ZDNlZDc0MzIxNw==' },
   ],
   departments: [
+    'Web, Software & Mobile Application Engineering',
+    'Enterprise Product Suite (Billing, EMS, CashVoucher & E-Commerce)',
     'Administration & Regulatory Affairs',
-    'In-House Manufacturing & Production',
-    'Biomedical Research & Development',
-    'Institutional Sales & GeM Bidding',
-    'Field Biomedical Engineering & AMC',
+    'In-House Medical Manufacturing & R&D',
+    'Institutional Sales, GeM Bidding & AMC',
   ],
 } as const;
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 1,
-    // eyebrow: 'ISO 9001:2015 • ISO 13485:2016 • CE • WHO : GMP',
+    eyebrow: 'ISO 9001:2015 • ISO 13485:2016 • CE • WHO : GMP',
     title: 'Hospital Infrastructure, ICU Units & Clinical Ward Setups',
     subtitle:
       'Equipping neonatal care wards, adult therapy units, ICU beds, and specialty clinical departments with CE-certified devices and in-house manufactured hospital furniture.',
@@ -151,7 +199,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 2,
-    // eyebrow: '360° GOVERNMENT e-MARKETPLACE (GeM) ENGINEERING PARTNER',
+    eyebrow: '360° GOVERNMENT e-MARKETPLACE (GeM) ENGINEERING PARTNER',
     title: 'Precision Hardware Testing, Power Control & GeM Fulfillment',
     subtitle:
       'Delivering specification-verified biomedical electronics, automation test rigs, industrial power systems, and IT hardware to central ministries, defence establishments, and public sector units.',
@@ -165,7 +213,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 3,
-    // eyebrow: 'AUTOMATED DIAGNOSTICS & LABORATORY INSTRUMENTATION',
+    eyebrow: 'AUTOMATED DIAGNOSTICS & LABORATORY INSTRUMENTATION',
     title: 'Clinical Pathology Labs, Analyzers & CSSD Cold Chains',
     subtitle:
       'Commissioning high-throughput laboratory analyzers, hematology workstations, blood bank storage, and CSSD sterilization equipment backed by 40+ global OEM collaborations.',
@@ -179,21 +227,21 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: 4,
-    // eyebrow: 'WEB, SOFTWARE & MOBILE APPLICATION DEVELOPMENT',
+    eyebrow: 'WEB, SOFTWARE & MOBILE APPLICATION DEVELOPMENT',
     title: 'Web Portals, Enterprise Software & Mobile Applications',
     subtitle:
-      'Engineering custom software, responsive enterprise web portals, and cross-platform Android & iOS mobile apps built for modern clinical and institutional teams.',
-    primaryCta: 'Explore IT & Software Verticals',
-    primaryHref: '#segments',
-    secondaryCta: 'Start Your Project',
-    secondaryHref: '#contact',
+      'Product-based platforms alongside custom software, CRM/ERP workflows, Android & iOS mobile apps, UI/UX systems, e-commerce, SEO, and applied AI/ML solutions.',
+    primaryCta: 'Explore IT Solutions',
+    primaryHref: '#digital-studio',
+    secondaryCta: 'View Ready Products',
+    secondaryHref: '#products',
     image:
       'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&fm=webp&w=1400&q=75',
     imageAlt: 'Developer workstation showing live software code, web portal browser, and mobile app hardware',
   },
   {
     id: 5,
-    // eyebrow: 'TURNKEY HOSPITAL & INSTITUTIONAL CAMPUS NETWORK',
+    eyebrow: 'TURNKEY HOSPITAL & INSTITUTIONAL CAMPUS NETWORK',
     title: '20 Procurement Verticals Across 7 Registered Group Entities',
     subtitle:
       'Executing turnkey hospital campuses, Modular OTs, fire safety, water purification, and multi-city institutional supply coordinated from our Junagadh Head & Corporate Office.',
@@ -209,10 +257,10 @@ export const HERO_SLIDES: HeroSlide[] = [
 
 export const ANIMATED_METRICS = [
   { label: 'Serving Since', value: 2019, suffix: '' },
+  { label: 'Core Technologies', value: 20, suffix: '+' },
+  { label: 'In-House Platforms', value: 4, suffix: '' },
   { label: 'Business Verticals', value: 20, suffix: '' },
-  { label: 'Collaborating OEMs', value: 40, suffix: '+' },
   { label: 'Ministry & Gov Accounts', value: 66, suffix: '+' },
-  { label: 'Cities Covered', value: 7, suffix: '' },
   { label: 'Group Entities', value: 7, suffix: '' },
 ] as const;
 
@@ -223,13 +271,12 @@ export const PORTFOLIO_CHAPTERS: PortfolioChapter[] = [
     label: 'Mission',
     headline: 'Cost-Effective Healthcare Equipment With Zero Compromise on Care',
     summary:
-      // 'To deliver certified medical devices, laboratory instruments, and hospital infrastructure to clinical end-users with responsive biomedical engineering and predictable delivery timelines.',
       '“To provide cost effective and value added solutions in advanced healthcare equipment products to our end users.”\nOur aim is to provide our customers best quality products and services with compassionate care and exceptional service. Our mission is to come up with innovative biomedical equipments and deliver them across the globe. Providing timely and quality services is the main motto of our organization.',
     statValue: '100%',
     statLabel: 'Specification-Compliant GeM Fulfillment',
     image:
-      'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&fm=webp&w=1000&q=75',
-    imageAlt: 'Clinical healthcare diagnostics and patient care technology',
+      'https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&fm=webp&w=1000&q=75',
+    imageAlt: 'Hospital ICU critical care monitoring and patient care infrastructure',
     highlights: [
       {
         title: 'Direct Clinical Impact',
@@ -246,23 +293,22 @@ export const PORTFOLIO_CHAPTERS: PortfolioChapter[] = [
     id: 'vision',
     index: '02',
     label: 'Vision',
-    headline: 'India’s Most Trusted Partner for Specialty Healthcare & Public Tenders',
+    headline: 'A Recognized Partner for Specialty Medical & Surgical Infrastructure',
     summary:
-      // 'To build enduring trust across central ministries, state health missions, and corporate hospital groups through transparent procurement governance, international quality, and accessible pricing.',
-      'To be a well-recognized brand with focus on quality, affordable price and availability to provide better health care. Gem track E-Procurement Private Limited offers solutions that improve quality of life. Our aim is to be recognized as a provider of specialty patient care products within the medical device industry and to be the most respected national provider of medical and surgical equipment and services while maintaining utmost quality and professionalism. ',
+      'To be a well-recognized brand with focus on quality, affordable price and availability to provide better health care. Gemtrack E-Procurement Private Limited offers solutions that improve quality of life. Our aim is to be recognized as a provider of specialty patient care products within the medical device industry and to be the most respected national provider of medical and surgical equipment and services while maintaining utmost quality and professionalism.',
     statValue: '6+ Cities',
     statLabel: 'Junagadh HQ • Pan-India Supply Availability',
     image:
       'https://images.unsplash.com/photo-1551190822-a9333d879b1f?auto=format&fit=crop&fm=webp&w=1000&q=75',
-    imageAlt: 'Hospital surgical suite and clinical vision',
+    imageAlt: 'Hospital surgical suite and clinical equipment installation',
     highlights: [
       {
-        title: 'National Institutional Footprint',
-        detail: 'Junagadh HQ coordinating supply across Gujarat, Maharashtra, Rajasthan, and Goa.',
+        title: 'National Supply Network',
+        detail: 'Head & Corporate Office in Junagadh with active presence in Pune, Mumbai, Rajkot, Surat, Baroda, and Ahmedabad.',
       },
       {
         title: 'OEM-to-Hospital Synergy',
-        detail: 'Bridging global diagnostics manufacturers with Indian public healthcare missions.',
+        detail: 'Connecting global diagnostics and surgical manufacturers with public and trust hospitals.',
       },
     ],
     tags: ['National Presence', 'Affordable Quality', 'Long-Term Partnerships'],
@@ -273,20 +319,20 @@ export const PORTFOLIO_CHAPTERS: PortfolioChapter[] = [
     label: 'Capabilities',
     headline: 'Manufacturing, Global Imports & End-to-End Turnkey Execution',
     summary:
-      'Operating across four flagship GEMTRACK divisions—Medical Devices, Home Health Care, Rehabilitation, and Surgical—supported by in-house fabrication and multi-vendor sourcing.',
+      'Operating across four flagship GEMTRACK healthcare divisions—Medical Devices, Home Health Care, Rehabilitation, and Surgical—supported by in-house hospital furniture production, global OEM authorizations, and custom enterprise software systems.',
     statValue: '20',
     statLabel: 'Active Procurement & Engineering Verticals',
     image:
       'https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&fm=webp&w=1000&q=75',
-    imageAlt: 'Precision laboratory equipment and sterilization workflow',
+    imageAlt: 'Laboratory instrumentation and clinical sterilization infrastructure',
     highlights: [
       {
         title: 'In-House Production',
-        detail: 'Manufacturing OT tables, dental units, motorized ICU beds, and stainless trolleys.',
+        detail: 'Manufacturing OT tables, dental units, motorized ICU beds, and stainless steel ward furniture.',
       },
       {
-        title: 'Turnkey Infrastructure',
-        detail: 'Cleanroom Modular OTs, CSSD autoclaves, RO water plants, and medical interiors.',
+        title: 'Turnkey & Software Execution',
+        detail: 'Modular OTs, CSSD autoclaves, RO water plants, and custom IT platforms under one team.',
       },
     ],
     tags: ['In-House Manufacturing', 'OEM Imports', 'Turnkey OTs'],
@@ -295,22 +341,22 @@ export const PORTFOLIO_CHAPTERS: PortfolioChapter[] = [
     id: 'reach',
     index: '04',
     label: 'Market Reach',
-    headline: 'Serving Healthcare, Defense, Space, Energy & Enterprise Accounts',
+    headline: 'Serving Healthcare, Defense, Railways, Space & Corporate Accounts',
     summary:
-      'From ISRO and the Indian Army to Reliance Industries and state medical corporations, our 7-entity group network covers specialized ministry mandates nationwide.',
+      'Supporting institutional mandates from central ministries, defence commands, ISRO, Indian Railways, ESIC, and state health missions to Reliance Industries, Adani Foundation, and regional enterprises through our 7 registered group companies.',
     statValue: '66+',
-    statLabel: 'Government & PSU Institutions Served',
+    statLabel: 'Government & Enterprise Institutions Served',
     image:
-      'https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&fm=webp&w=1000&q=75',
-    imageAlt: 'Modern medical science and laboratory research facility',
+      'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?auto=format&fit=crop&fm=webp&w=1000&q=75',
+    imageAlt: 'Institutional multi-department healthcare and public infrastructure campus',
     highlights: [
       {
         title: 'Public & Defense Sectors',
         detail: 'GMSC, NHM, ESIC, Indian Army, BSF, Ministry of Railways, and DAE.',
       },
       {
-        title: 'Research, Pharma & Corporate',
-        detail: 'Clinical pathology labs, biotech R&D centers, universities, and CSR foundations.',
+        title: 'Corporate, CSR & Technology',
+        detail: 'Industrial CSR trusts, research laboratories, private enterprises, and custom IT clients.',
       },
     ],
     tags: ['Central Ministries', 'Corporate & CSR', 'Universities & R&D'],
@@ -321,20 +367,20 @@ export const PORTFOLIO_CHAPTERS: PortfolioChapter[] = [
     label: 'Compliance',
     headline: 'Audited Quality Systems Built for Government e-Marketplace Standards',
     summary:
-      'Every shipment, tender bid, and turnkey installation follows documented ISO quality controls, OEM authorization protocols, and post-warranty AMC governance.',
+      'Every shipment, bid tender, and clinical installation follows documented ISO quality management, regulatory clearances, OEM authorizations, and post-warranty preventive engineering schedules.',
     statValue: '4 Std',
     statLabel: 'ISO 9001 • ISO 13485 • CE • WHO : GMP',
     image:
-      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&fm=webp&w=1000&q=75',
-    imageAlt: 'Certified electronic systems and precision hardware compliance',
+      'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&fm=webp&w=1000&q=75',
+    imageAlt: 'Diagnostic quality control and calibrated instrumentation inspection',
     highlights: [
       {
-        title: 'Medical Device QMS',
-        detail: 'Certified under ISO 13485:2016, ISO 9001:2015, CE conformity, and WHO : GMP.',
+        title: 'Certified Medical QMS',
+        detail: 'Compliant with ISO 9001:2015, ISO 13485:2016, CE conformity, and WHO : GMP.',
       },
       {
-        title: 'Risk & Redundancy Control',
-        detail: 'Parallel OEM tie-ups ensure uninterrupted supply for multi-crore GeM contracts.',
+        title: 'Direct OEM Traceability',
+        detail: 'Verified manufacturer authorizations supporting uninterrupted multi-site GeM contract execution.',
       },
     ],
     tags: ['ISO 13485:2016', 'WHO : GMP', 'GeM Audit Ready'],
@@ -481,120 +527,180 @@ export const BUSINESS_SEGMENTS: BusinessSegment[] = [
     name: 'Medical Equipments',
     category: 'Healthcare & Lab',
     summary: 'Diagnostic imaging, patient monitors, ventilators, ICU & NICU critical care systems.',
+    image:
+      'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Hospital clinical department equipped with diagnostic and patient monitoring systems',
   },
   {
     id: 2,
     name: 'Lab Products',
     category: 'Healthcare & Lab',
     summary: 'Analytical instruments, centrifuges, pathology analyzers, reagents, and lab glassware.',
+    image:
+      'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Diagnostic pathology laboratory equipped with automated clinical analyzers',
   },
   {
     id: 3,
     name: 'Hospital Furniture',
     category: 'Healthcare & Lab',
     summary: 'In-house manufactured motorized ICU beds, OT tables, examination couches, and trolleys.',
+    image:
+      'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Hospital patient ward furnished with ICU beds and bedside medical utility racks',
   },
   {
     id: 4,
     name: 'Agriculture Equipments',
     category: 'Infrastructure & Engineering',
     summary: 'Modern farm machinery, soil testing kits, irrigation systems, and agri-university tools.',
+    image:
+      'https://images.unsplash.com/photo-1761839257961-4dce65b72d99?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Overhead view of precision tractor machinery operating across cultivated agricultural rows',
   },
   {
     id: 5,
     name: 'IT & Office Automation',
     category: 'IT, Safety & Services',
     summary: 'Enterprise servers, workstations, biometric attendance, multifunction printers, and networking.',
+    image:
+      'https://images.unsplash.com/photo-1506399558188-acca6f8cbf41?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Enterprise server racks and structured data-center computing hardware',
   },
   {
     id: 6,
     name: 'Electric Products',
     category: 'Infrastructure & Engineering',
     summary: 'Industrial switchgear, LED institutional lighting, cabling, and distribution panels.',
+    image:
+      'https://images.unsplash.com/photo-1780034766295-43db0f2a0fb7?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Industrial electrical switchgear panel with DIN-rail automation breakers and wiring',
   },
   {
     id: 7,
     name: 'Power Backup and Control',
     category: 'Infrastructure & Engineering',
     summary: 'Online UPS systems, solar inverters, battery banks, and voltage stabilizers for critical loads.',
+    image:
+      'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Institutional solar photovoltaic array feeding power control and backup storage infrastructure',
   },
   {
     id: 8,
     name: 'Fire Protection Equipment',
     category: 'IT, Safety & Services',
     summary: 'Addressable fire alarm panels, hydrant systems, extinguishers, and suppression setups.',
+    image:
+      'https://images.unsplash.com/photo-1633092228879-d6a88c22e7bc?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Fire safety responder discharging an industrial extinguisher during drill training',
   },
   {
     id: 9,
     name: 'Turnkey Project',
     category: 'Infrastructure & Engineering',
     summary: 'End-to-end Modular OT construction, hospital interiors, CSSD units, and institutional labs.',
+    image:
+      'https://images.unsplash.com/photo-1504439468489-c8920d796a29?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Turnkey Modular Operation Theatre featuring laminar airflow ceiling and gas panels',
   },
   {
     id: 10,
     name: 'Branding and Advertising (IEC)',
     category: 'IT, Safety & Services',
     summary: 'Information, Education & Communication (IEC) campaigns, public health signage, and outreach.',
+    image:
+      'https://images.unsplash.com/photo-1513757378314-e46255f6ed16?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Large-format institutional outdoor billboard structure for public IEC outreach campaigns',
   },
   {
     id: 11,
     name: 'Surgical Instruments',
     category: 'Healthcare & Lab',
     summary: 'Precision stainless-steel surgical kits, sterilization drums, and specialty OT consumables.',
+    image:
+      'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Clinical surgical theatre and stainless-steel instrumentation tray ready for procedures',
   },
   {
     id: 12,
     name: 'Office Furniture',
     category: 'Infrastructure & Engineering',
     summary: 'Ergonomic executive workstations, conference tables, modular cubicles, and storage.',
+    image:
+      'https://images.unsplash.com/photo-1594235048794-fae8583a5af5?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Modern institutional office setup with ergonomic mesh task chairs and modular desks',
   },
   {
     id: 13,
     name: 'School & Hospital Furniture',
     category: 'Infrastructure & Engineering',
     summary: 'Dual-purpose institutional seating, hostel beds, laboratory benches, and waiting area chairs.',
+    image:
+      'https://images.unsplash.com/photo-1606761568499-6d2451b23c66?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Tiered institutional lecture hall furnished with durable academic benches and seating',
   },
   {
     id: 14,
     name: 'Veterinary Equipments',
     category: 'Healthcare & Lab',
     summary: 'Animal diagnostic tools, veterinary surgical tables, and livestock healthcare supplies.',
+    image:
+      'https://images.unsplash.com/photo-1630438994394-3deff7a591bf?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Stainless-steel veterinary examination table inside a clean animal healthcare clinic',
   },
   {
     id: 15,
     name: 'Software Developing',
     category: 'IT, Safety & Services',
-    summary: 'Custom hospital management systems, e-procurement portals, and enterprise web applications.',
+    summary: 'Custom billing, CashVoucher, CRM/ERP systems, e-commerce platforms, and web/mobile applications.',
+    image:
+      'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Software engineering workstation running full-stack web application code',
   },
   {
     id: 16,
     name: 'Electronic Appliances',
     category: 'Infrastructure & Engineering',
     summary: 'Commercial HVAC, medical-grade refrigerators, deep freezers, and institutional appliances.',
+    image:
+      'https://images.unsplash.com/photo-1721613877687-c9099b698faa?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Stainless-steel twin-door commercial cold storage appliance in an institutional kitchen',
   },
   {
     id: 17,
     name: 'Education Products',
     category: 'IT, Safety & Services',
     summary: 'Interactive smart boards, digital classrooms, STEM lab kits, and sports training equipment.',
+    image:
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Classroom learning environment equipped with smart presentation boards and seating',
   },
   {
     id: 18,
     name: 'Water Treatment',
     category: 'Infrastructure & Engineering',
     summary: 'Commercial RO plants, hospital water purification, effluent treatment, and filtration units.',
+    image:
+      'https://images.unsplash.com/photo-1653543362916-f7df09926982?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Multi-vessel industrial reverse-osmosis and water filtration plant installation',
   },
   {
     id: 19,
     name: 'Swachh Bharat Mission',
     category: 'IT, Safety & Services',
     summary: 'Solid waste management bins, sanitation machinery, fogging units, and civic hygiene supplies.',
+    image:
+      'https://images.unsplash.com/photo-1604187351574-c75ca79f5807?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Segregated municipal recycling and solid waste collection bin for civic sanitation',
   },
   {
     id: 20,
     name: 'Manpower and Security Services',
     category: 'IT, Safety & Services',
     summary: 'Trained facility support staff, biomedical technicians, security personnel, and surveillance.',
+    image:
+      'https://images.unsplash.com/photo-1528312635006-8ea0bc49ec63?auto=format&fit=crop&fm=webp&w=720&q=75',
+    imageAlt: 'Outdoor dome PTZ CCTV surveillance camera monitoring an institutional perimeter',
   },
 ];
 
@@ -797,12 +903,6 @@ export const GROUP_COMPANIES: GroupCompany[] = [
     ministry: 'Ministry of Panchayati Raj',
   },
   {
-    name: 'Rakesh Business Solutions',
-    address:
-      'Khodiyarnagar Cross Road, C-405 Soundarya Basic, New VIP Road, Near Satyam Party Plot, Vadodara – 390018, Gujarat',
-    ministry: 'Ministry of Youth Affairs and Sports',
-  },
-  {
     name: 'Parojigs Enterprise',
     address: 'B-303, Sahajanad-B Apartment, Zanzarda Road, Junagadh – 362001, Gujarat',
     ministry: 'Ministry of Panchayats, Rural Housing & Rural Development',
@@ -815,7 +915,7 @@ export const GROUP_COMPANIES: GroupCompany[] = [
   },
   {
     name: 'Technomecaz Business Solution Pvt. Ltd.',
-    address: 'Aveda Sheri, 102, Navagam Bilkha, Junagadh – 362110, Gujarat',
+    address: 'Kalwa Chowk, 2nd, 210, Shikhar Complex, Jayshree Road, Talab Darwaja, Junagadh, Junagadh, Gujarat, 362001',
     ministry: 'Ministry of Environment, Forest and Climate Change',
   },
   {
@@ -830,6 +930,11 @@ export const GROUP_COMPANIES: GroupCompany[] = [
       'S No. 581/6/6, Shop No. 10, G S Tower, Market Yard, Pune (M. Corp.), Tal. Pune City, Dist. Pune – 411037',
     ministry: 'Ministry of Defence',
   },
+  {
+    name: 'PRAHLAD SERVICES',
+    address: '2ND FLOOR, OFFICE NO 15, SHIKHAR COMPLEX, JAYSHREE CINEMA ROAD, JUNAGADH, Junagadh, Gujarat, 362001',
+    ministry: '',
+  }
 ];
 
 export const TESTIMONIALS: TestimonialItem[] = [
@@ -846,6 +951,16 @@ export const TESTIMONIALS: TestimonialItem[] = [
   {
     id: 2,
     quote:
+      'Running CashVoucher on Java Spring Boot, React, and PostgreSQL unified how our staff submit expense vouchers while admins approve requests, maintain leads, track DDs, and check live statuses effortlessly.',
+    author: 'Accounts & Operations Coordination Team',
+    designation: 'Enterprise Operations Division',
+    organization: 'Gujarat & Western India Desk',
+    sector: 'CashVoucher & Workflow Software',
+    segment: 'CashVoucher • Billing • CRM',
+  },
+  {
+    id: 3,
+    quote:
       'From technical bid documentation to CSSD autoclave commissioning, their compliance paperwork and OEM authorization transparency eliminated every audit bottleneck we previously faced.',
     author: 'Chief Laboratory & CSSD Coordinator',
     designation: 'Clinical Pathology & Diagnostics Center',
@@ -854,34 +969,428 @@ export const TESTIMONIALS: TestimonialItem[] = [
     segment: 'CSSD & Lab Products',
   },
   {
-    id: 3,
-    quote:
-      'We relied on Gemtrack for a turnkey Modular OT and power-backup upgrade. Having in-house furniture fabrication alongside Eaton and Honeywell infrastructure partners streamlined single-vendor accountability.',
-    author: 'Infrastructure & Biomedical Projects Lead',
-    designation: 'Corporate & Trust Hospital Group',
-    organization: 'Surat & Vadodara Regional Wing',
-    sector: 'Turnkey Hospital Projects',
-    segment: 'Modular OT & Power Backup',
-  },
-  {
     id: 4,
     quote:
-      'Their multi-category GeM fulfillment capability—from cold chain vaccine refrigerators to IT workstations and fire safety hardware—allowed our institutional procurement team to consolidate regional deliveries reliably.',
-    author: 'Institutional Purchase Officer',
-    designation: 'State Public Sector & Academic Campus',
+      'Their engineering team delivered both our customer portal and internal CRM pipeline with zero bloat—giving our branch managers live visibility into leads, quotations, and fulfillment milestones.',
+    author: 'Operations & Growth Head',
+    designation: 'Industrial Distribution Partner',
     organization: 'Gujarat & Maharashtra Zone',
-    sector: 'Public Sector Procurement',
-    segment: 'Multi-Sector GeM Supply',
+    sector: 'Custom Software & CRM',
+    segment: 'ERP & CRM Development',
   },
 ];
 
+export const SERVICES_NAV_TREE: ServiceNavCategory[] = [
+  {
+    id: 'web',
+    label: 'Web Development',
+    tagline: 'High-speed web applications, e-commerce & SEO',
+    href: '#digital-studio',
+    items: [
+      { name: 'React & TypeScript', detail: 'Modular interactive UI systems', targetSection: '#technologies', topicValue: 'Web Development (React / TypeScript)' },
+      { name: 'Next.js', detail: 'SSR portals & SEO architecture', targetSection: '#technologies', topicValue: 'Web Development (Next.js)' },
+      { name: 'Node.js, FastAPI & DRF', detail: 'High-concurrency APIs & REST backends', targetSection: '#technologies', topicValue: 'Web Development (Node / FastAPI / DRF)' },
+      { name: 'Java / Spring Boot & .NET', detail: 'Enterprise transactional web platforms', targetSection: '#technologies', topicValue: 'Web Development (Java / .NET)' },
+      { name: 'Supabase, Firebase & SQL', detail: 'Realtime auth, Firestore & relational stores', targetSection: '#technologies', topicValue: 'Web Development (Databases & BaaS)' },
+      { name: 'Gemtrack E-Commerce & SEO', detail: 'Conversion storefronts & organic growth', targetSection: '#products', topicValue: 'Gemtrack E-Commerce' },
+    ],
+  },
+  {
+    id: 'software',
+    label: 'Software Development',
+    tagline: 'Custom enterprise systems, CashVoucher, ERP & CRM',
+    href: '#digital-studio',
+    items: [
+      { name: 'Java & Spring Boot', detail: 'High-throughput core systems', targetSection: '#technologies', topicValue: 'Software Development (Java / Spring Boot)' },
+      { name: 'Python, FastAPI & DRF', detail: 'Rapid APIs, Django & REST services', targetSection: '#technologies', topicValue: 'Software Development (Python / FastAPI / DRF)' },
+      { name: '.NET (Dotnet)', detail: 'Enterprise Windows & cloud platforms', targetSection: '#technologies', topicValue: 'Software Development (.NET)' },
+      { name: 'TypeScript & Node.js', detail: 'Scalable service microservices', targetSection: '#technologies', topicValue: 'Software Development (TypeScript / Node)' },
+      { name: 'PostgreSQL, MySQL & MongoDB', detail: 'Multi-tenant storage architecture', targetSection: '#technologies', topicValue: 'Software Development (Databases)' },
+      { name: 'CashVoucher & CRM Builds', detail: 'Staff vouchers, DD tracking & approvals', targetSection: '#products', topicValue: 'CashVoucher' },
+    ],
+  },
+  {
+    id: 'mobile',
+    label: 'Mobile Development',
+    tagline: 'Android & iOS apps engineered for speed',
+    href: '#digital-studio',
+    items: [
+      { name: 'Kotlin (Android Native)', detail: 'Hardware-level performance & reliability', targetSection: '#technologies', topicValue: 'Mobile App Development (Kotlin)' },
+      { name: 'Dart (Cross-Platform)', detail: 'Unified Android & iOS codebases', targetSection: '#technologies', topicValue: 'Mobile App Development (Dart)' },
+      { name: 'Firebase & Supabase Sync', detail: 'Realtime push, auth & offline storage', targetSection: '#technologies', topicValue: 'Mobile Cloud Backend' },
+      { name: 'AI / ML Mobile Features', detail: 'Smart diagnostics & voice/vision utilities', targetSection: '#digital-studio', topicValue: 'AI/ML Development' },
+    ],
+  },
+  {
+    id: 'cloud',
+    label: 'Cloud & Databases',
+    tagline: 'Resilient hosting, BaaS & managed data',
+    href: '#technologies',
+    items: [
+      { name: 'Amazon Web Services (AWS)', detail: 'EC2, S3, RDS & zero-downtime scaling', targetSection: '#technologies', topicValue: 'Cloud Engineering (AWS)' },
+      { name: 'Microsoft Azure', detail: 'Enterprise cloud identity & hybrid infra', targetSection: '#technologies', topicValue: 'Cloud Engineering (Azure)' },
+      { name: 'Supabase & Firebase', detail: 'Managed Postgres, Auth & serverless scale', targetSection: '#technologies', topicValue: 'BaaS (Supabase / Firebase)' },
+      { name: 'PostgreSQL, MySQL & MongoDB', detail: 'Automated backups, indexing & replication', targetSection: '#technologies', topicValue: 'Database Engineering' },
+    ],
+  },
+  {
+    id: 'design',
+    label: 'Design Studio',
+    tagline: 'Product UI/UX, prototypes & visual identity',
+    href: '#digital-studio',
+    items: [
+      { name: 'UI/UX Design', detail: 'User flows, usability testing & design systems', targetSection: '#digital-studio', topicValue: 'UI/UX Design' },
+      { name: 'Mobile App Design', detail: 'Thumb-friendly gestures & iOS/Android specs', targetSection: '#digital-studio', topicValue: 'Mobile App Design' },
+      { name: 'Website Design', detail: 'Editorial layouts & responsive art direction', targetSection: '#digital-studio', topicValue: 'Website Design' },
+      { name: 'Prototyping & Wireframing', detail: 'Clickable blueprints before code begins', targetSection: '#digital-studio', topicValue: 'Prototyping & Wireframing' },
+      { name: 'Graphic Design & Branding', detail: 'Visual identity, brochures & digital assets', targetSection: '#digital-studio', topicValue: 'Graphic Design' },
+    ],
+  },
+  {
+    id: 'ai-growth',
+    label: 'AI/ML, CRM & Growth',
+    tagline: 'Applied intelligence, SEO & custom automation',
+    href: '#digital-studio',
+    items: [
+      { name: 'AI / ML Development', detail: 'Predictive models, NLP & smart automation', targetSection: '#digital-studio', topicValue: 'AI/ML Development' },
+      { name: 'Custom CRM Systems', detail: 'Lead scoring, follow-ups & revenue funnels', targetSection: '#digital-studio', topicValue: 'CRM Development' },
+      { name: 'E-Commerce Architecture', detail: 'Catalogs, payments & order automation', targetSection: '#digital-studio', topicValue: 'E-Commerce Development' },
+      { name: 'Technical SEO Strategy', detail: 'Schema markup, speed audits & ranking plans', targetSection: '#digital-studio', topicValue: 'SEO Services' },
+    ],
+  },
+];
+
+export const ENGAGEMENT_MODELS = [
+  {
+    code: '01',
+    title: 'Product-Based Suite',
+    description:
+      'Proven proprietary software—Billing Software, Employee Management System, CashVoucher, and Gemtrack E-Commerce—built in-house for immediate rollout and custom workflows.',
+  },
+  {
+    code: '02',
+    title: 'Service-Based Engineering',
+    description:
+      'Dedicated full-stack engineering across web, mobile, cloud, UI/UX, SEO, and AI/ML with transparent sprint milestones.',
+  },
+  {
+    code: '03',
+    title: 'Custom Solutions',
+    description:
+      'Architected from scratch around your exact compliance rules, billing logic, hardware integrations, and multi-branch teams.',
+  },
+] as const;
+
+export const IT_SERVICES: ITServiceItem[] = [
+  {
+    id: 'software',
+    index: '01',
+    title: 'Software Development',
+    category: 'Core Engineering',
+    description:
+      'We design resilient operational software focused cleanly on measurable business outcomes—leveraging tested internal component modules to compress launch timelines without trading away architecture quality or maintainability.',
+    deliverables: ['Java / Spring Boot', 'Python / FastAPI / DRF', 'Django & .NET', 'REST & GraphQL APIs'],
+  },
+  {
+    id: 'mvp',
+    index: '02',
+    title: 'Prototype & MVP Development',
+    category: 'Product Launch',
+    description:
+      'Working directly with product founders and institutional teams, we turn early concepts into clickable prototypes and lean v1 releases built on clean, production-worthy foundations that scale effortlessly as adoption grows.',
+    deliverables: ['Interactive Wireframes', 'Fast V1 Build', 'User Validation Loops'],
+  },
+  {
+    id: 'erp-crm',
+    index: '03',
+    title: 'ERP & CRM Development',
+    category: 'Business Automation',
+    description:
+      'From tailoring open platforms to crafting ground-up enterprise resource and customer pipeline software, our engineers unify lead tracking, procurement, finance, and role-based approvals in one workspace.',
+    deliverables: ['Custom CRM Pipelines', 'Inventory & Accounts', 'Role-Based Dashboards'],
+  },
+  {
+    id: 'web-ecom',
+    index: '04',
+    title: 'Web & E-Commerce Development',
+    category: 'Digital Storefronts',
+    description:
+      'High-speed responsive web applications and scalable e-commerce platforms engineered with React, Next.js, and TypeScript—complete with multi-gateway checkout, catalog search, and order tracking.',
+    deliverables: ['React / Next.js', 'Payment Gateways', 'Conversion UX'],
+  },
+  {
+    id: 'mobile',
+    index: '05',
+    title: 'Mobile Application Development',
+    category: 'iOS & Android',
+    description:
+      'Fluid native Android applications in Kotlin and unified cross-platform iOS/Android apps in Dart, built for field teams, healthcare practitioners, and customer self-service portals.',
+    deliverables: ['Kotlin Android', 'Dart Cross-Platform', 'Offline-First Sync'],
+  },
+  {
+    id: 'design',
+    index: '06',
+    title: 'UI/UX & Graphic Design',
+    category: 'Design Studio',
+    description:
+      'Structured discovery through wireframing, interactive Figma prototypes, responsive website & mobile app interface systems, plus cohesive graphic identity tailored to real end-users.',
+    deliverables: ['Wireframing & Prototypes', 'Web & Mobile UI', 'Graphic Identity'],
+  },
+  {
+    id: 'seo',
+    index: '07',
+    title: 'SEO & Digital Visibility',
+    category: 'Organic Growth',
+    description:
+      'Search engineering rooted in semantic HTML, Core Web Vitals performance tuning, structured schema markup, and local/enterprise keyword architecture that compounds organic traffic reliably.',
+    deliverables: ['Technical SEO', 'Schema & Speed Audits', 'Search Funnel Analytics'],
+  },
+  {
+    id: 'aiml',
+    index: '08',
+    title: 'AI / ML Development',
+    category: 'Applied Intelligence',
+    description:
+      'Practical machine learning pipelines, document extraction workflows, forecasting models, and workflow-embedded Python AI services built safely around governed business data.',
+    deliverables: ['Predictive Modeling', 'Document Intelligence', 'Python ML Pipelines'],
+  },
+];
+
+export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
+  {
+    id: 'billing',
+    code: 'PRD-01',
+    name: 'Billing Software',
+    category: 'Finance & POS Suite',
+    tagline: 'Fast, audit-ready GST invoicing, stock synchronization & ledger control.',
+    summary:
+      'Built for retail counters, medical distributors, and multi-branch enterprises to generate GST invoices in seconds, reconcile payments, alert low stock, and export statutory reports effortlessly.',
+    modules: [
+      'Instant GST & Non-GST Invoicing (Thermal + A4 PDF)',
+      'Batch, Expiry & Multi-Warehouse Inventory Tracking',
+      'Automated Payment Reminders & Outstanding Aging',
+      'GSTR-1 / GSTR-3B Ready Financial Exports',
+    ],
+    metrics: [
+      { label: 'Invoice Speed', value: '< 1.2s Print' },
+      { label: 'Tax Compliance', value: '100% GST Ready' },
+      { label: 'Deployment', value: 'Cloud / On-Prem' },
+    ],
+  },
+  {
+    id: 'cashvoucher',
+    code: 'PRD-03',
+    name: 'CashVoucher',
+    category: 'Vouchers, Leads & DD Control',
+    tagline: 'Production-proven voucher approval, lead tracking & Demand Draft status platform.',
+    summary:
+      'Already deployed in active business operations—developed in Java, Spring Boot, React, and PostgreSQL so every staff member and employee can submit cash vouchers while administrators verify approvals, maintain client leads, manage Demand Drafts (DD), and track live statuses across every stage.',
+    modules: [
+      'Employee & Staff Cash Voucher Submission Portal',
+      'Admin Verification & Multi-Level Approval Workflow',
+      'Lead Management & Follow-Up Lifecycle Tracker',
+      'Demand Draft (DD) Register & Live Status Monitoring',
+    ],
+    metrics: [
+      { label: 'Developed In', value: 'Java • Spring Boot • React • PostgreSQL' },
+      { label: 'Core Tracking', value: 'Vouchers • Leads • DD • Status' },
+      { label: 'Maturity', value: 'Live Operational Software' },
+    ],
+  },
+  {
+    id: 'gemtrack-ecom',
+    code: 'PRD-04',
+    name: 'Gemtrack E-Commerce',
+    category: 'Digital Storefront & B2B Commerce',
+    tagline: 'Full-featured institutional & direct commerce platform for catalog sales & dispatch.',
+    summary:
+      'Flagship Gemtrack digital commerce project built to showcase categorized product lines, capture bulk institutional orders and direct retail checkouts, sync warehouse stock, generate GST invoices, and provide real-time shipment status updates.',
+    modules: [
+      'Categorized Medical & Commercial Product Catalog',
+      'Cart, Online Checkout & Bulk RFQ Order Engine',
+      'Real-Time Stock Sync, Payment & Order Status Tracker',
+      'Automated GST Invoice & Dispatch Notifications',
+    ],
+    metrics: [
+      { label: 'Storefront', value: 'B2B + Direct Checkout' },
+      { label: 'Order Engine', value: 'Quotes • Cart • Dispatch' },
+      { label: 'Deployment', value: 'In-House Flagship Project' },
+    ],
+  },
+];
+
+export const TECH_STACK: TechStackItem[] = [
+  { name: 'React', category: 'Web', short: 'RE', focus: 'Component UI Architecture', accent: '#087EA4' },
+  { name: 'TypeScript', category: 'Web', short: 'TS', focus: 'Type-Safe Engineering', accent: '#2563EB' },
+  { name: 'Next.js', category: 'Web', short: 'NX', focus: 'SSR, SEO & App Router', accent: '#0F172A' },
+  { name: 'Node.js', category: 'Web', short: 'ND', focus: 'Event-Driven Web APIs', accent: '#15803D' },
+  { name: 'Java', category: 'Software', short: 'JV', focus: 'Core Enterprise Systems', accent: '#C2410C' },
+  { name: 'Spring Boot', category: 'Software', short: 'SB', focus: 'Microservices & Security', accent: '#16A34A' },
+  { name: 'Python', category: 'Software', short: 'PY', focus: 'Backend, AI & ML Pipelines', accent: '#0284C7' },
+  { name: 'FastAPI', category: 'Software', short: 'FA', focus: 'High-Speed Async APIs', accent: '#0D9488' },
+  { name: 'DRF', category: 'Software', short: 'DRF', focus: 'Django REST Framework APIs', accent: '#047857' },
+  { name: 'Django', category: 'Software', short: 'DJ', focus: 'Rapid Secure Web Frameworks', accent: '#065F46' },
+  { name: '.NET', category: 'Software', short: 'DN', focus: 'Dotnet Enterprise Apps', accent: '#4338CA' },
+  { name: 'Kotlin', category: 'Mobile', short: 'KT', focus: 'Modern Native Android Apps', accent: '#7C3AED' },
+  { name: 'Dart', category: 'Mobile', short: 'DT', focus: 'Cross-Platform Mobile UI', accent: '#0369A1' },
+  { name: 'PostgreSQL', category: 'Database', short: 'PG', focus: 'ACID Relational Storage', accent: '#1D4ED8' },
+  { name: 'MySQL', category: 'Database', short: 'MY', focus: 'High-Speed OLTP Databases', accent: '#0369A1' },
+  { name: 'MongoDB', category: 'Database', short: 'MG', focus: 'Distributed Document Store', accent: '#15803D' },
+  { name: 'Supabase', category: 'Cloud', short: 'SB', focus: 'Managed Postgres, Auth & APIs', accent: '#10B981' },
+  { name: 'Firebase', category: 'Cloud', short: 'FB', focus: 'Realtime DB, Auth & Notifications', accent: '#D97706' },
+  { name: 'AWS', category: 'Cloud', short: 'AW', focus: 'Elastic Cloud Compute & S3', accent: '#B45309' },
+  { name: 'Azure', category: 'Cloud', short: 'AZ', focus: 'Enterprise Microsoft Cloud', accent: '#0284C7' },
+];
+
+export interface WorkShowcaseItem {
+  id: string;
+  index: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  domainLabel: string;
+  liveUrl: string;
+  environment: 'production' | 'testing';
+  environmentLabel: string;
+  description: string;
+  highlights: string[];
+  image: string;
+  imageAlt: string;
+  targetSection: string;
+  topicValue: string;
+}
+
+export interface IndustryMenuItem {
+  id: string;
+  label: string;
+  icon:
+  | 'heart'
+  | 'landmark'
+  | 'shield'
+  | 'briefcase'
+  | 'factory'
+  | 'bag'
+  | 'edu'
+  | 'zap'
+  | 'truck'
+  | 'code'
+  | 'leaf'
+  | 'building'
+  | 'droplet'
+  | 'scale';
+  targetSection: string;
+  topicValue: string;
+}
+
+export const WORK_SHOWCASE_ITEMS: WorkShowcaseItem[] = [
+  {
+    id: 'gemtrack',
+    index: '01',
+    title: 'Gemtrack',
+    subtitle: 'Corporate Platform, GeM Verticals & IT Studio',
+    category: 'Web Platform & E-Procurement',
+    domainLabel: 'gemtrack.co.in',
+    liveUrl: 'https://gemtrack.co.in',
+    environment: 'production',
+    environmentLabel: 'Live Production',
+    description:
+      'Flagship web architecture for Gemtrack E-Procurement Private Limited—uniting software development capabilities, 12 healthcare equipment divisions, 20 GeM institutional procurement verticals, and direct project inquiry workflows.',
+    highlights: [
+      'Service, capability & industry architecture across divisions',
+      '20 GeM institutional procurement segments & group network',
+      'Direct tender and software project inquiry routing',
+    ],
+    image: '/work/gemtrack-platform.png',
+    imageAlt: 'Gemtrack corporate platform showing healthcare infrastructure slider and navigation',
+    targetSection: '#products',
+    topicValue: 'Gemtrack E-Commerce',
+  },
+  {
+    id: 'cashvoucher',
+    index: '02',
+    title: 'CashVoucher',
+    subtitle: 'Expense Vouchers, Leads & DD Control System',
+    category: 'Enterprise Finance Workflow',
+    domainLabel: 'cashvoucher.in',
+    liveUrl: 'https://cashvoucher.in/',
+    environment: 'production',
+    environmentLabel: 'Live Production',
+    description:
+      'Production finance and workflow platform enabling employees and field staff to log cash vouchers while administrators verify approvals, maintain client leads, track Demand Drafts (DD), and audit statuses.',
+    highlights: [
+      'Employee & staff cash voucher submission portal',
+      'Admin verification and multi-stage approval workflow',
+      'Lead pipeline maintenance, DD register & live status tracking',
+    ],
+    image: '/work/cashvoucher.jpg',
+    imageAlt: 'Gemtrack Cash Voucher Expense Tracker portal interface at cashvoucher.in',
+    targetSection: '#products',
+    topicValue: 'CashVoucher',
+  },
+  {
+    id: 'billing-software',
+    index: '03',
+    title: 'Maruti Billing Pro',
+    subtitle: 'GST Retail POS, Barcode Inventory & Daily Hisab',
+    category: 'Billing & Counter POS',
+    domainLabel: 'marutibillingpro-frontend.vercel.app',
+    liveUrl: 'https://marutibillingpro-frontend.vercel.app/',
+    environment: 'testing',
+    environmentLabel: 'Testing Mode',
+    description:
+      'Keyboard-first GST billing and retail POS platform currently staged in pre-production testing mode—covering barcode checkout, repair and CCTV service tokens, warranty claims, fleet delivery tracking, and daily cash drawer closing.',
+    highlights: [
+      'F1-F10 keyboard-ready POS register with Cash, UPI & Udhar support',
+      'Repair, CCTV service token & piece-to-piece guarantee tracking',
+      'Pre-release staging active with authorized tester passcode gate',
+    ],
+    image: '/work/billing-software.jpg',
+    imageAlt: 'Maruti Billing Pro POS register, HSN item table, and GST checkout screen',
+    targetSection: '#products',
+    topicValue: 'Billing Software',
+  },
+];
+
+export const INDUSTRIES_NAV_LIST: IndustryMenuItem[] = [
+  { id: 'healthcare', label: 'Healthcare', icon: 'heart', targetSection: '#healthcare', topicValue: 'Medical Equipments' },
+  { id: 'gov', label: 'Government & GeM', icon: 'landmark', targetSection: '#clients', topicValue: 'GeM & Public Procurement' },
+  { id: 'fintech', label: 'FinTech & Vouchers', icon: 'briefcase', targetSection: '#products', topicValue: 'CashVoucher' },
+  { id: 'edu', label: 'Education & EdTech', icon: 'edu', targetSection: '#segments', topicValue: 'Education Products' },
+  { id: 'manufacturing', label: 'Manufacturing & Export', icon: 'factory', targetSection: '#portfolio', topicValue: 'Hospital Furniture' },
+  { id: 'ecommerce', label: 'E-Commerce', icon: 'bag', targetSection: '#products', topicValue: 'Gemtrack E-Commerce' },
+  { id: 'defence', label: 'Defence & Railways', icon: 'shield', targetSection: '#clients', topicValue: 'Defence & Institutional Supply' },
+  { id: 'construction', label: 'Turnkey Infrastructure', icon: 'building', targetSection: '#segments', topicValue: 'Turnkey Project' },
+  { id: 'agri', label: 'Agriculture & Vet', icon: 'leaf', targetSection: '#segments', topicValue: 'Agriculture Equipments' },
+  { id: 'energy', label: 'Energy & Power Backup', icon: 'zap', targetSection: '#segments', topicValue: 'Power Backup and Control' },
+  { id: 'water', label: 'Water & Treatment', icon: 'droplet', targetSection: '#segments', topicValue: 'Water Treatment' },
+  { id: 'it', label: 'IT & Cyber Services', icon: 'code', targetSection: '#digital-studio', topicValue: 'Software Development' },
+  { id: 'labs', label: 'Diagnostics & Labs', icon: 'heart', targetSection: '#healthcare', topicValue: 'Laboratory' },
+  { id: 'safety', label: 'Fire & Life Safety', icon: 'shield', targetSection: '#segments', topicValue: 'Fire Protection Equipment' },
+];
+
+export const STUDIO_CHARTER = [
+  {
+    index: '01',
+    title: 'Our Mission',
+    statement: 'To help businesses grow through smart, reliable, and human-centered digital solutions.',
+  },
+  {
+    index: '02',
+    title: 'Our Vision',
+    statement: 'To become a trusted global technology partner known for innovation, quality, and long-term impact.',
+  },
+  {
+    index: '03',
+    title: 'Our Values',
+    statement: 'We value trust, transparency, creativity, continuous learning, and meaningful relationships.',
+  },
+] as const;
+
 export const NAV_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'Portfolio', href: '#portfolio' },
-  { label: 'Healthcare', href: '#healthcare' },
-  { label: 'Segments', href: '#segments' },
-  { label: 'Brands', href: '#brands' },
-  { label: 'Clients', href: '#clients' },
-  { label: 'Reviews', href: '#testimonials' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '#portfolio' },
+  { label: 'Services', href: '#digital-studio', menu: 'services' as const },
+  { label: 'Work', href: '#products', menu: 'work' as const },
+  { label: 'Industries', href: '#clients', menu: 'industries' as const },
+  { label: 'Tech Stack', href: '#technologies' },
+  { label: 'Contact', href: '#contact', isContactPill: true },
 ] as const;
